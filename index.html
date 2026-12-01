@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SELIV RANDOM PLAY</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f4f7ff;
+    color: #394b69;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    text-align: center;
+    padding: 55px 15px 30px;
+}
+
+.logo {
+    color: #89a8dc;
+    letter-spacing: 5px;
+    font-size: 12px;
+}
+
+h1 {
+    color: #5279bb;
+    font-size: 32px;
+    letter-spacing: 2px;
+    margin: 15px 0 8px;
+}
+
+.subtitle {
+    color: #9aabc7;
+    font-size: 13px;
+}
+
+.container {
+    max-width: 650px;
+    margin: auto;
+    padding: 15px;
+}
+
+.player {
+    background: white;
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 8px 30px #dce6f5;
+}
+
+iframe {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: none;
+    border-radius: 14px;
+    background: #e8effb;
+}
+
+.song-info {
+    text-align: center;
+    padding: 20px 0 10px;
+}
+
+.song-title {
+    font-size: 21px;
+    font-weight: bold;
+    color: #496da9;
+}
+
+.member {
+    color: #91a4c5;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.count {
+    text-align: center;
+    color: #9aabc7;
+    font-size: 12px;
+    margin: 15px 0;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    border-radius: 12px;
+    padding: 13px 18px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+button:hover {
+    opacity: 0.8;
+}
+
+.main-btn {
+    width: 100%;
+    background: #668bc9;
+    color: white;
+    font-size: 16px;
+    padding: 16px;
+}
+
+.play-btn {
+    width: 100%;
+    background: #eaf0fb;
+    color: #5778b2;
+    margin-top: 10px;
+}
+
+.youtube {
+    display: block;
+    text-align: center;
+    margin-top: 17px;
+    text-decoration: none;
+    color: #829bc4;
+    font-size: 13px;
+}
+
+h3 {
+    font-size: 15px;
+    color: #718bb7;
+    margin: 28px 0 12px;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.filters button {
+    background: white;
+    color: #8298ba;
+    border: 1px solid #e0e9f7;
+    font-size: 12px;
+}
+
+.filters button.active {
+    background: #668bc9;
+    color: white;
+}
+
+footer {
+    text-align: center;
+    padding: 40px 10px;
+    color: #aab9d0;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">VIRTUAL GROUP</div>
+    <h1>SELIV RANDOM PLAY</h1>
+    <div class="subtitle">
+        오늘은 어떤 노래가 나올까요?
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="player">
+
+        <iframe id="video"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowfullscreen></iframe>
+
+        <div class="song-info">
+            <div class="song-title" id="title">
+                RANDOM MUSIC
+            </div>
+            <div class="member" id="member">
+                SELIV
+            </div>
+        </div>
+
+        <button class="main-btn" onclick="randomPlay(true)">
+            ✦ RANDOM PLAY ✦
+        </button>
+
+        <button class="play-btn" onclick="playCurrent()">
+            ▶ 현재 곡 재생
+        </button>
+
+        <a class="youtube" id="youtube"
+        href="#" target="_blank">
+            유튜브에서 원본 영상 보기 ↗
+        </a>
+
+    </div>
+
+    <div class="count" id="count"></div>
+
+    <h3>✦ MEMBER SELECT</h3>
+    <div class="filters" id="filters"></div>
+
+</div>
+
+<footer>
+    SELIV RANDOM PLAY<br>
+    FAN MADE PROJECT
+</footer>
+
+<script>
+
+// 멤버별 커버 영상
+
+const collections = {
+
+"덴 카시우스": [
+"0JQd5jgnr5E",
+"1jkpWpJ_yaE"
+],
+
+"렌야 베레타": [
+"TK7FUqcyy18",
+"t8J3x8CpJ60",
+"3QiIOQvuFS8",
+"LHiQx3Tzu3s",
+"AOzGKTvBMFw",
+"q7t6K4iccF0",
+"cWAioCDHVKo",
+"wQ28PU6GBVI",
+"YHUZ1wympPM",
+"yjmngKbS4Es"
+],
+
+"사에 플로시아": [
+"YwQdJURoAEQ",
+"WNJsnLyc1Y8"
+],
+
+"토우 루체르나": [
+"KI1Tf1jvU18",
+"EF5CP_A3AlI",
+"XXt_muQ-QbA",
+"L55H8XRiPBo",
+"wYD7XOg8bI0",
+"9BE2WmEU3h4",
+"6IUnVL-6Ex8",
+"9KyyUl05sxo",
+"caCbdrftWrc",
+"tPUXZ___rRE",
+"ZUtbGVN3laQ"
+],
+
+"후유 에드문드": [
+"4i92qEPt2io",
+"qARfWy7uep4",
+"RXgdLJUroGc",
+"zp-gbmkZcqY",
+"XyengWqpt24",
+"LYTKHPs_Rco"
+],
+
+"오츠 글라디우스": [
+"47bD7AZwQ-Q",
+"LFcn8DGQODI"
+],
+
+"단체": [
+"uwGKB7OIvtc",
+"sVutzbfYYAA",
+"ifk-VIqPrA4",
+"jh_UNHOS42Y",
+"iMo_H3adoMI",
+"6cZ_Mzw5ubg",
+"FFsvJBgvn40",
+"uM2TIcTKHI8",
+"O05CE4vkxVw",
+"oXvXNJ6_oPw",
+"AYN5c9ov3A8",
+"Owp04-mveGs",
+"TGa36xGshag",
+"nfQhkvP8tis",
+"4YTsxYGMBgw",
+"IizWeYpnMCk",
+"lHmz1VIcr40",
+"nA8KBX8ah7E",
+"D2OG8acgOFc",
+"xVlTvqCsUPk",
+"5sOYRUz1gRc",
+"WX5hFLQXy7c"
+]
+
+};
+
+// 전체 영상 목록 만들기
+
+const songs = [];
+
+for (const [member, ids] of Object.entries(collections)) {
+
+    ids.forEach((id, index) => {
+
+        songs.push({
+            id: id,
+            member: member,
+            title: member + " COVER " + (index + 1)
+        });
+
+    });
+
+}
+
+let selectedMember = "전체";
+let currentSong = null;
+let previousId = "";
+
+// 랜덤 재생
+
+function randomPlay(autoplay = true) {
+
+    let available = songs.filter(song =>
+        selectedMember === "전체" ||
+        song.member === selectedMember
+    );
+
+    let choices = available.filter(song =>
+        song.id !== previousId
+    );
+
+    if (choices.length === 0) {
+        choices = available;
+    }
+
+    const song =
+        choices[Math.floor(Math.random() * choices.length)];
+
+    currentSong = song;
+    previousId = song.id;
+
+    showSong(song, autoplay);
+}
+
+// 영상 표시
+
+function showSong(song, autoplay) {
+
+    document.getElementById("video").src =
+        "https://www.youtube-nocookie.com/embed/" +
+        song.id +
+        "?autoplay=" + (autoplay ? 1 : 0) +
+        "&rel=0&playsinline=1";
+
+    document.getElementById("title").innerText =
+        song.title;
+
+    document.getElementById("member").innerText =
+        song.member;
+
+    document.getElementById("youtube").href =
+        "https://www.youtube.com/watch?v=" + song.id;
+
+}
+
+// 현재 곡 재생
+
+function playCurrent() {
+
+    if (currentSong) {
+        showSong(currentSong, true);
+    }
+
+}
+
+// 멤버 필터
+
+const filters = document.getElementById("filters");
+
+const memberNames = [
+    "전체",
+    ...Object.keys(collections)
+];
+
+memberNames.forEach(name => {
+
+    const button = document.createElement("button");
+
+    button.innerText = name;
+
+    if (name === "전체") {
+        button.classList.add("active");
+    }
+
+    button.onclick = () => {
+
+        selectedMember = name;
+
+        document.querySelectorAll(".filters button")
+        .forEach(btn => btn.classList.remove("active"));
+
+        button.classList.add("active");
+
+        randomPlay(true);
+
+    };
+
+    filters.appendChild(button);
+
+});
+
+// 곡 수 표시
+
+document.getElementById("count").innerText =
+    "TOTAL " + songs.length + " TRACKS";
+
+// 처음 접속하면 랜덤 곡 선택
+
+randomPlay(false);
+
+</script>
+
+</body>
+</html>
